@@ -1,0 +1,14 @@
+packages:
+  - packages/*
+  - services/*
+  - agent
+  - apps/*
+  - scripts
+
+# One copy of the Stellar SDK everywhere: the kit, x402 and our code exchange XDR objects.
+overrides:
+  '@stellar/stellar-sdk': 17.4.0
+
+allowBuilds:
+  esbuild: true
+  sharp: true

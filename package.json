@@ -1,0 +1,25 @@
+{
+  "name": "agent-allowance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Give an AI agent its own spending key on Stellar, with hard limits enforced on chain.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "spike": "tsx scripts/spike.ts",
+    "typecheck": "pnpm -r typecheck",
+    "contract:test": "cargo test -p agent-policy",
+    "contract:build": "stellar contract build --package agent-policy --out-dir contracts/dist",
+    "contract:bindings": "tsx scripts/bindings.ts",
+    "contract:deploy": "tsx scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

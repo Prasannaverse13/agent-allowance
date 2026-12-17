@@ -1,0 +1,19 @@
+node_modules/
+target/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+# secrets and local state: never commit
+.env
+.env.*
+!.env.example
+.demo/
+*.sqlite
+*.sqlite-*
+*.log
+.stellar/
+test-results/
+fuzz/artifacts/
+fuzz/corpus/
+test_snapshots/
