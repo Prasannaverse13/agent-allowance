@@ -12,6 +12,8 @@ export type SignTransaction = (transactionXdr: string) => Promise<string>;
 /** Fixed, so that a wallet address always leads to the same smart account. */
 const SALT = hash(new TextEncoder().encode("agent-allowance:account:v1"));
 const SIGNATURE_LEDGERS = 60;
+/** Time for a person to open their wallet, read and approve. About as long as 60 ledgers. */
+const SIGN_SECONDS = 300;
 
 /** The smart account that `walletAddress` deploys, computed without asking the network. */
 export function walletAccountId(walletAddress: string): string {
@@ -55,7 +57,7 @@ export class WalletOwner extends AccountOwner {
     const tx = await SmartAccountClient.deploy(
       { signers: [{ tag: "Delegated", values: [this.walletAddress] }], policies: new Map() },
       {
-        wasmHash: SMART_ACCOUNT.wasmHash, salt: SALT, rpcUrl: this.rpcUrl,
+        wasmHash: SMART_ACCOUNT.wasmHash, salt: SALT, rpcUrl: this.rpcUrl, timeoutInSeconds: SIGN_SECONDS,
         networkPassphrase: TESTNET.passphrase, publicKey: this.walletAddress,
       },
     );
@@ -86,7 +88,7 @@ export class WalletOwner extends AccountOwner {
     const source = await this.server.getAccount(this.walletAddress);
     const draft = new TransactionBuilder(source, { fee: "10000", networkPassphrase: TESTNET.passphrase })
       .addOperation(Operation.invokeHostFunction({ func: operation.func, auth: [accountEntry, walletEntry] }))
-      .setTimeout(180) // Time for a person to read and approve.
+      .setTimeout(SIGN_SECONDS)
       .build();
     return this.send((await this.server.prepareTransaction(draft)).toXdr());
   }

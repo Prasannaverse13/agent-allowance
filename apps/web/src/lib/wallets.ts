@@ -1,5 +1,6 @@
 import type { ModuleInterface } from "@creit.tech/stellar-wallets-kit/types";
 import { TESTNET } from "@agent-allowance/core";
+import { askToOpen, watchPopup } from "./popup";
 
 /**
  * Wallets from Stellar Wallets Kit. Each module loads on demand, because together they are large.
@@ -41,11 +42,15 @@ export async function openWallet(id: string) {
   const info = WALLETS.find((w) => w.id === id);
   if (!info) throw new Error("Unknown wallet");
   const wallet = await info.load();
+  const call = <T>(request: () => Promise<T>): Promise<T> =>
+    (info.popup ? watchPopup(info.name, request) : request()).catch(asError);
   return {
     name: info.name,
-    getAddress: async () => (await wallet.getAddress().catch(asError)).address,
-    sign: (address: string) => async (xdr: string) =>
-      (await wallet.signTransaction(xdr, { address, networkPassphrase: TESTNET.passphrase }).catch(asError)).signedTxXdr,
+    getAddress: async () => (await call(() => wallet.getAddress())).address,
+    sign: (address: string) => async (xdr: string) => {
+      if (info.popup) await askToOpen(info.name);
+      return (await call(() => wallet.signTransaction(xdr, { address, networkPassphrase: TESTNET.passphrase }))).signedTxXdr;
+    },
   };
 }
 

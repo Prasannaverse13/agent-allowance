@@ -93,7 +93,7 @@ We tested this before building and found two things that anyone who combines x40
 - The demo account's owner key is in `.env`, so that the demo runs without a browser. Accounts made in the dashboard use a passkey.
 - The LLM mode was tested only against a local stand-in for an LLM server, not with a real model.
 - The public testnet RPC does not support `queryEvents` yet. The indexer tries it first and uses `getEvents`, so only the `getEvents` path has been used for real.
-- Wallet sign-in was tested with a stand-in for the Varial extension. Its signatures and the on-chain checks were real, but no real wallet app has been tried yet.
+- Wallet sign-in was tested with the real Albedo, and with a stand-in for the Varial extension. xBull, LOBSTR, Hana and Rabet use the same code but have not been tried.
 - The "try to overspend" game on the start page is a local simulation. It sends nothing to the network.
 
 ## Develop
