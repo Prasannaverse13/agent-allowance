@@ -1,10 +1,9 @@
 /** Scripted agent. Needs no LLM. Shows payments inside the limits and each way the policy blocks one. */
-import { paidApi, walletFromEnv } from "./config";
+import { once, paidApi, walletFromEnv } from "./config";
 import { logCall } from "./log";
 import type { CallResult } from "./wallet";
 
 const wallet = walletFromEnv();
-const once = process.argv.includes("--once");
 
 async function call(path: string): Promise<CallResult> {
   const result = await wallet.get(`${paidApi}${path}`);

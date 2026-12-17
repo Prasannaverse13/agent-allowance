@@ -11,7 +11,7 @@ import { Indexer } from "./indexer";
 import { Store } from "./store";
 
 const port = Number(process.env.API_PORT ?? 4022);
-const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
+const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3210";
 const policyId = process.env.AGENT_POLICY_ID || agentPolicyDeployment().contractId;
 const POLL_MS = 3000;
 
@@ -124,7 +124,7 @@ async function indexForever(): Promise<never> {
   }
 }
 
-app.listen(port, () => {
+app.listen(port, "localhost", () => {
   console.log(`api listening on http://localhost:${port}, policy ${policyId}`);
   void indexForever();
 });

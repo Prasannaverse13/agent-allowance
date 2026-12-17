@@ -23,7 +23,6 @@ export const SMART_ACCOUNT = {
   wasmHash: "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
   webauthnVerifier: "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
   ed25519Verifier: "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4",
-  relayerUrl: "https://smart-account-relayer-proxy.sdf-ecosystem.workers.dev",
   /** Rule created by the account constructor. Holds the owner signer. */
   ownerRuleId: 0,
 } as const;

@@ -11,6 +11,7 @@ const payTo = { main: requireEnv("PAYEE_ADDRESS"), rogue: requireEnv("ROGUE_PAYE
 const app = express();
 
 app.get("/", (_req, res) => {
+  res.set("access-control-allow-origin", "*"); // Public price list. The dashboard reads it.
   res.json({
     name: "AgentAllowance demo paid API",
     network: TESTNET.caip2,
@@ -44,4 +45,4 @@ app.use(
 
 for (const route of routes) app.get(route.path, route.handler);
 
-app.listen(port, () => console.log(`paid-api listening on http://localhost:${port}`));
+app.listen(port, "localhost", () => console.log(`paid-api listening on http://localhost:${port}`));

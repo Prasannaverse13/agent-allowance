@@ -1,9 +1,8 @@
 /** LLM agent: pnpm agent:run "Plan my Chennai trip: get weather and news" */
-import { paidApi, walletFromEnv } from "./config";
+import { goal, paidApi, walletFromEnv } from "./config";
 import { runGoal, type Tool } from "./llm";
 import { logCall } from "./log";
 
-const goal = process.argv.slice(2).filter((arg) => arg !== "--").join(" ").trim();
 const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
 if (!goal || !LLM_BASE_URL || !LLM_API_KEY || !LLM_MODEL) {
   console.error('Usage: pnpm agent:run "goal"\nNeeds LLM_BASE_URL, LLM_API_KEY and LLM_MODEL in .env. For a run without an LLM use pnpm agent:demo.');

@@ -10,16 +10,20 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "demo": "tsx scripts/demo.ts",
     "demo:setup": "tsx scripts/setup.ts",
+    "demo:start": "tsx scripts/start.ts",
     "demo:owner": "tsx scripts/owner.ts",
-    "agent:run": "pnpm --filter @agent-allowance/agent run run",
     "agent:demo": "pnpm --silent --filter @agent-allowance/agent demo",
-    "spike": "tsx scripts/spike.ts",
+    "agent:run": "pnpm --silent --filter @agent-allowance/agent run run",
+    "test": "pnpm contract:test && pnpm --filter @agent-allowance/api test",
     "typecheck": "pnpm -r typecheck",
+    "test:e2e": "tsx scripts/e2e.ts",
     "contract:test": "cargo test -p agent-policy",
     "contract:build": "stellar contract build --package agent-policy --out-dir contracts/dist",
     "contract:bindings": "tsx scripts/bindings.ts",
-    "contract:deploy": "tsx scripts/deploy.ts"
+    "contract:deploy": "tsx scripts/deploy.ts",
+    "spike": "tsx scripts/spike.ts"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
