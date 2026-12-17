@@ -84,6 +84,22 @@ importers:
         specifier: 0.6.0
         version: 0.6.0(@stellar/stellar-sdk@17.4.0(debug@4.4.3))
 
+  services/api:
+    dependencies:
+      '@agent-allowance/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@stellar/stellar-sdk':
+        specifier: 17.4.0
+        version: 17.4.0(debug@4.4.3)
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0
+    devDependencies:
+      '@types/express':
+        specifier: ^5.0.5
+        version: 5.0.6
+
   services/paid-api:
     dependencies:
       '@agent-allowance/core':
