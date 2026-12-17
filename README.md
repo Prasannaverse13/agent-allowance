@@ -105,7 +105,7 @@ pnpm test:wallet # wallet ownership on testnet
 pnpm test:e2e    # browser test, with pnpm demo:start running
 ```
 
-To change the contract you need Rust with the `wasm32v1-none` target and Stellar CLI 30.0.1. [AGENTS.md](AGENTS.md) lists every command.
+To change the contract you need Rust with the `wasm32v1-none` target and Stellar CLI 30.0.1. [AGENTS.md](AGENTS.md) lists every command. [docs/PROGRESS.md](docs/PROGRESS.md) shows what is done and what is left.
 
 ## License
 
