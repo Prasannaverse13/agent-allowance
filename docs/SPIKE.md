@@ -64,4 +64,5 @@ The [Circle faucet](https://faucet.circle.com) needs a browser. Setup scripts in
 | `spend_ok` event | None | Condition 2 above. |
 | `spent_in_window`, `window_start` | Hourly buckets | A single window lets an agent spend twice the cap around its reset. |
 | RPC `queryEvents` | Tried first, then `getEvents` | It is in beta and the public testnet RPC answers `method not found`. |
+| Shared fee relayer of Smart Account Kit | Our own route, `/api/relay` | It accepts browser requests only from the kit's own demo site. |
 | Stellar Raven MCP | Not used | It needs an interactive OAuth login. APIs were checked against Stellar Skills, the official docs, and the source of each package. |
