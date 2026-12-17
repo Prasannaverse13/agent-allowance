@@ -1,22 +1,25 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { ENV_FILE, ROOT } from "@agent-allowance/core/node";
 
 interface Service {
   name: string;
   dir: string;
-  bin: string;
   args: string[];
   url: string;
 }
 
-const tsx = join(ROOT, "node_modules/tsx/dist/cli.mjs");
+// Loading tsx as a hook runs each server in one process. Its CLI would add a second one.
+const tsx = pathToFileURL(join(ROOT, "node_modules/tsx/dist/loader.mjs")).href;
 const next = join(ROOT, "apps/web/node_modules/next/dist/bin/next");
+/** Serve the built dashboard. Needs far less memory than the dev server. */
+const light = process.argv.includes("--light");
 const SERVICES: Service[] = [
-  { name: "paid-api", dir: "services/paid-api", bin: tsx, args: ["src/server.ts"], url: "http://localhost:4021" },
-  { name: "api", dir: "services/api", bin: tsx, args: ["src/server.ts"], url: "http://localhost:4022/health" },
-  { name: "web", dir: "apps/web", bin: next, args: ["dev", "-H", "localhost", "-p", "3210"], url: "http://localhost:3210" },
+  { name: "paid-api", dir: "services/paid-api", args: ["--import", tsx, "src/server.ts"], url: "http://localhost:4021" },
+  { name: "api", dir: "services/api", args: ["--import", tsx, "src/server.ts"], url: "http://localhost:4022/health" },
+  { name: "web", dir: "apps/web", args: [next, light ? "start" : "dev", "-H", "localhost", "-p", "3210"], url: "http://localhost:3210" },
 ];
 const START_TIMEOUT_MS = 120_000;
 
@@ -33,6 +36,9 @@ function killTree(child: ChildProcess): void {
 /** Start the three servers and wait until each answers. They stop when this process stops. */
 export async function startServices(): Promise<{ stop: () => void }> {
   if (!existsSync(ENV_FILE)) throw new Error('No .env yet. Run "pnpm demo:setup" first.');
+  if (light && !existsSync(join(ROOT, "apps/web/.next/BUILD_ID"))) {
+    throw new Error('No dashboard build yet. Run "pnpm --filter @agent-allowance/web build" first.');
+  }
   for (const { name, url } of SERVICES) {
     if (await fetch(url).then(() => true, () => false)) {
       throw new Error(`Something already runs at ${new URL(url).origin}. Stop it before starting ${name}.`);
@@ -49,8 +55,8 @@ export async function startServices(): Promise<{ stop: () => void }> {
   process.on("exit", stop);
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(0));
 
-  for (const { name, dir, bin, args } of SERVICES) {
-    const child = spawn(process.execPath, [bin, ...args], {
+  for (const { name, dir, args } of SERVICES) {
+    const child = spawn(process.execPath, args, {
       cwd: join(ROOT, dir), stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, NODE_NO_WARNINGS: "1" },
     });

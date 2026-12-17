@@ -1,7 +1,10 @@
 import { xdr } from "@stellar/stellar-sdk";
 
-/** Encode the OZ `AuthPayload { context_rule_ids, signers }` for one external signer. */
-export function buildEd25519AuthPayload(
+/**
+ * Encode the OZ `AuthPayload { context_rule_ids, signers }` for one signer. A delegated signer has no
+ * signature bytes here: it authorizes through an entry of its own.
+ */
+export function buildAuthPayload(
   signer: xdr.ScVal,
   signature: Uint8Array,
   contextRuleIds: number[],

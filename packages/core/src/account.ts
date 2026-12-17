@@ -8,12 +8,17 @@ import {
 } from "smart-account-kit";
 import { Client as SmartAccountClient } from "smart-account-kit-bindings";
 import { SMART_ACCOUNT, TESTNET, USDC } from "./network";
-import { buildEd25519AuthPayload, withSignature } from "./auth";
+import { buildAuthPayload, withSignature } from "./auth";
 
 export type SendResult = { hash: string };
 type Assembled<T> = contract.AssembledTransaction<T>;
 
+const OWNER_RULE = [SMART_ACCOUNT.ownerRuleId];
 const scheme = KNOWN_AUTH_DIGEST_SCHEMES[SMART_ACCOUNT.wasmHash]!;
+
+/** What the owner has to sign to authorize `entry`. */
+export const ownerDigest = (entry: xdr.SorobanAuthorizationEntry, expiration: number) =>
+  computeEntryAuthDigest(TESTNET.passphrase, entry, expiration, OWNER_RULE, scheme);
 
 /** An Ed25519 key used as an OZ `External` signer. `address` is only a readable form of the public key. */
 export function ed25519Signer(secret: string): Ed25519Signer {
@@ -28,30 +33,63 @@ export function externalEd25519(publicKey: string) {
   };
 }
 
-/**
- * Headless owner of an OpenZeppelin smart account: signs account administration with an
- * Ed25519 owner key and pays fees from a separate classic account.
- *
- * The dashboard uses a passkey through Smart Account Kit instead. This class exists so that
- * setup scripts and the demo can run without a browser.
- */
-export class HeadlessOwner {
-  readonly signer: Ed25519Signer;
+/** What an owner can do with a smart account, whatever kind of key signs for it. */
+export abstract class AccountOwner {
   readonly client: SmartAccountClient;
 
-  constructor(
-    readonly accountId: string,
-    ownerSecret: string,
-    readonly feePayer: Keypair,
-    readonly rpcUrl: string = TESTNET.rpcUrl,
-  ) {
-    this.signer = ed25519Signer(ownerSecret);
+  /** `source` pays the fees of the account's transactions. */
+  constructor(readonly accountId: string, source: string, readonly rpcUrl: string) {
     this.client = new SmartAccountClient({
-      contractId: accountId,
-      rpcUrl,
-      networkPassphrase: TESTNET.passphrase,
-      publicKey: feePayer.publicKey(),
+      contractId: accountId, rpcUrl, networkPassphrase: TESTNET.passphrase, publicKey: source,
     });
+  }
+
+  /** Sign the account's auth entry under the owner rule, then submit. */
+  abstract submit<T>(tx: Assembled<T>): Promise<SendResult>;
+
+  /**
+   * Give `agentPublicKey` its own context rule: it can only authorize calls to the USDC contract,
+   * and every call has to pass `policies`.
+   */
+  async addAgentRule(
+    agentPublicKey: string,
+    name: string,
+    policies: Map<string, xdr.ScVal>,
+  ): Promise<SendResult & { ruleId: number }> {
+    const tx = await this.client.add_context_rule({
+      context_type: createCallContractContext(USDC.contractId),
+      name,
+      valid_until: null,
+      signers: [externalEd25519(agentPublicKey) as never],
+      policies: policies as never,
+    });
+    const ruleId = (tx.result as unknown as { id: number }).id;
+    return { ...(await this.submit(tx)), ruleId };
+  }
+
+  /** Call another contract with the smart account as the authorizing invoker. */
+  async execute(target: string, fn: string, args: xdr.ScVal[]): Promise<SendResult> {
+    return this.submit(await this.client.execute({ target, target_fn: fn, target_args: args }));
+  }
+}
+
+/**
+ * Owner that signs with a local Ed25519 key and pays fees from a separate classic account.
+ *
+ * The dashboard uses a passkey or a wallet instead. This class exists so that setup scripts and the
+ * demo can run without a browser.
+ */
+export class HeadlessOwner extends AccountOwner {
+  private readonly signer: Ed25519Signer;
+
+  constructor(
+    accountId: string,
+    ownerSecret: string,
+    private readonly feePayer: Keypair,
+    rpcUrl: string = TESTNET.rpcUrl,
+  ) {
+    super(accountId, feePayer.publicKey(), rpcUrl);
+    this.signer = ed25519Signer(ownerSecret);
   }
 
   static async deploy(
@@ -78,52 +116,18 @@ export class HeadlessOwner {
     };
   }
 
-  /** Sign the account's auth entry with the owner key under the owner rule, then submit. */
-  async submit<T>(tx: Assembled<T>): Promise<SendResult & { result: T }> {
+  async submit<T>(tx: Assembled<T>): Promise<SendResult> {
     await tx.signAuthEntries({
       address: this.accountId,
-      authorizeEntry: (async (
-        entry: xdr.SorobanAuthorizationEntry,
-        _sign: unknown,
-        expiration: number,
-      ) => {
-        const ruleIds = [SMART_ACCOUNT.ownerRuleId];
-        const { authDigest } = computeEntryAuthDigest(
-          TESTNET.passphrase, entry, expiration, ruleIds, scheme,
-        );
-        const payload = buildEd25519AuthPayload(
-          signerToScVal(this.signer.signer), this.signer.signAuthDigest(authDigest), ruleIds,
-        );
-        return withSignature(entry, expiration, payload);
+      authorizeEntry: (async (entry: xdr.SorobanAuthorizationEntry, _sign: unknown, expiration: number) => {
+        const { authDigest } = ownerDigest(entry, expiration);
+        return withSignature(entry, expiration, buildAuthPayload(
+          signerToScVal(this.signer.signer), this.signer.signAuthDigest(authDigest), OWNER_RULE,
+        ));
       }) as never,
     });
     await tx.simulate();
     const sent = await tx.signAndSend(contract.basicNodeSigner(this.feePayer, TESTNET.passphrase));
-    return { hash: sent.sendTransactionResponse!.hash, result: sent.result };
-  }
-
-  /**
-   * Give `agentPublicKey` its own context rule: it can only authorize calls to the USDC contract,
-   * and every call has to pass `policies`.
-   */
-  async addAgentRule(
-    agentPublicKey: string,
-    name: string,
-    policies: Map<string, xdr.ScVal>,
-  ): Promise<SendResult & { ruleId: number }> {
-    const tx = await this.client.add_context_rule({
-      context_type: createCallContractContext(USDC.contractId),
-      name,
-      valid_until: null,
-      signers: [externalEd25519(agentPublicKey) as never],
-      policies: policies as never,
-    });
-    const { hash, result } = await this.submit(tx);
-    return { hash, ruleId: (result as unknown as { id: number }).id };
-  }
-
-  /** Call another contract with the smart account as the authorizing invoker. */
-  async execute(target: string, fn: string, args: xdr.ScVal[]): Promise<SendResult> {
-    return this.submit(await this.client.execute({ target, target_fn: fn, target_args: args }));
+    return { hash: sent.sendTransactionResponse!.hash };
   }
 }
