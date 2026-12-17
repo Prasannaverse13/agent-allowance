@@ -10,6 +10,10 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "demo:setup": "tsx scripts/setup.ts",
+    "demo:owner": "tsx scripts/owner.ts",
+    "agent:run": "pnpm --filter @agent-allowance/agent run run",
+    "agent:demo": "pnpm --silent --filter @agent-allowance/agent demo",
     "spike": "tsx scripts/spike.ts",
     "typecheck": "pnpm -r typecheck",
     "contract:test": "cargo test -p agent-policy",

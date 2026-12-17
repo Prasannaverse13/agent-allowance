@@ -28,3 +28,15 @@ export function updateEnvFile(values: Record<string, string>): void {
   }
   writeFileSync(ENV_FILE, `${lines.join("\n").trim()}\n`, { mode: 0o600 });
 }
+
+export interface Deployment {
+  contractId: string;
+  wasmHash: string;
+  uploadTx: string;
+  deployTx: string;
+}
+
+/** The AgentPolicy deployment recorded by `pnpm contract:deploy`. */
+export function agentPolicyDeployment(): Deployment {
+  return JSON.parse(readFileSync(join(ROOT, "deployments/testnet.json"), "utf8")).agentPolicy;
+}

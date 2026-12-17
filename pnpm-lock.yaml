@@ -21,6 +21,21 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  agent:
+    dependencies:
+      '@agent-allowance/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@stellar/stellar-sdk':
+        specifier: 17.4.0
+        version: 17.4.0(debug@4.4.3)
+      '@x402/core':
+        specifier: 2.34.0
+        version: 2.34.0
+      '@x402/stellar':
+        specifier: 2.34.0
+        version: 2.34.0(debug@4.4.3)
+
   packages/agent-policy-client:
     dependencies:
       '@stellar/stellar-sdk':
