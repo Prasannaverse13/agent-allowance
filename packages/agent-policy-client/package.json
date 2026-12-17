@@ -1,0 +1,9 @@
+{
+  "name": "@agent-allowance/policy-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed client generated from the AgentPolicy contract",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@stellar/stellar-sdk": "17.4.0" }
+}

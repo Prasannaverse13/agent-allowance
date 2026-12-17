@@ -1,0 +1,9 @@
+{
+  "network": "stellar:testnet",
+  "agentPolicy": {
+    "contractId": "CATTGNTSZRI37UCVDYTS63YJDSXJ7V7DYBKH22I7K52W7JY3EDSD2Z6K",
+    "wasmHash": "821370656f2c1ac4b9bcae02949693a38484442856a30bf7183e312d33fa41c6",
+    "uploadTx": "e85883b878cd38e128944c8efe1dba577baf9694c6a1f6dea51961c3bb1429e7",
+    "deployTx": "92a4a7df592a0cd27fa6c4dd2c114c4f9d147395dec5f01f12cf92df5c8642f6"
+  }
+}
