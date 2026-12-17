@@ -18,6 +18,7 @@
     "agent:demo": "pnpm --silent --filter @agent-allowance/agent demo",
     "agent:run": "pnpm --silent --filter @agent-allowance/agent run run",
     "test": "pnpm contract:test && pnpm --filter @agent-allowance/api test",
+    "test:wallet": "tsx scripts/test-wallet.ts",
     "typecheck": "pnpm -r typecheck",
     "test:e2e": "tsx scripts/e2e.ts",
     "contract:test": "cargo test -p agent-policy",

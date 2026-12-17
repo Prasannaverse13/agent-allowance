@@ -1,6 +1,6 @@
 "use client";
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
-import { DemoOwner, PasskeyOwner, type Owner } from "@/lib/owner";
+import { DemoOwner, PasskeyOwner, WalletOwner, type Owner, type WalletStage } from "@/lib/owner";
 
 interface OwnerState {
   owner: Owner | null;
@@ -8,12 +8,33 @@ interface OwnerState {
   restoring: boolean;
   createPasskeyAccount: () => Promise<void>;
   connectPasskey: () => Promise<void>;
+  connectWallet: (walletId: string, onStage: (stage: WalletStage) => void) => Promise<void>;
   connectDemo: () => Promise<void>;
   disconnect: () => Promise<void>;
 }
 
+type Session = { kind: "passkey" | "demo" } | { kind: "wallet"; walletId: string; address: string };
+
 const OwnerContext = createContext<OwnerState | null>(null);
-const LAST_KIND = "agent-allowance.owner";
+const SESSION = "agent-allowance.session";
+
+function readSession(): Session | null {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+/** Never opens a wallet or a passkey prompt. */
+async function restore(session: Session | null): Promise<Owner | null> {
+  switch (session?.kind) {
+    case "passkey": return PasskeyOwner.connect(false);
+    case "demo": return DemoOwner.connect();
+    case "wallet": return WalletOwner.restore(session.walletId, session.address);
+    default: return null;
+  }
+}
 
 export function OwnerProvider({ children }: { children: ReactNode }) {
   const [owner, setOwner] = useState<Owner | null>(null);
@@ -21,14 +42,15 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
 
   const activate = useCallback((next: Owner | null, missing: string) => {
     if (!next) throw new Error(missing);
-    localStorage.setItem(LAST_KIND, next.kind);
+    const session: Session = next instanceof WalletOwner
+      ? { kind: "wallet", walletId: next.walletId, address: next.walletAddress }
+      : { kind: next.kind as "passkey" | "demo" };
+    localStorage.setItem(SESSION, JSON.stringify(session));
     setOwner(next);
   }, []);
 
   useEffect(() => {
-    const kind = localStorage.getItem(LAST_KIND);
-    const restore = kind === "passkey" ? PasskeyOwner.connect(false) : kind === "demo" ? DemoOwner.connect() : Promise.resolve(null);
-    restore.then(setOwner, () => setOwner(null)).finally(() => setRestoring(false));
+    restore(readSession()).then(setOwner, () => setOwner(null)).finally(() => setRestoring(false));
   }, []);
 
   const value: OwnerState = {
@@ -36,10 +58,11 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
     restoring,
     createPasskeyAccount: async () => activate(await PasskeyOwner.create(), "No account was created"),
     connectPasskey: async () => activate(await PasskeyOwner.connect(true), "No account found for this passkey"),
+    connectWallet: async (id, onStage) => activate(await WalletOwner.connect(id, onStage), "No wallet connected"),
     connectDemo: async () => activate(await DemoOwner.connect(), "No demo account. Run pnpm demo:setup first."),
     disconnect: async () => {
       await owner?.disconnect();
-      localStorage.removeItem(LAST_KIND);
+      localStorage.removeItem(SESSION);
       setOwner(null);
     },
   };

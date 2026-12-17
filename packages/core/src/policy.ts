@@ -14,7 +14,7 @@ const REASONS: Record<string, string> = {
   AccountPaused: "All agents are paused",
   AgentExpired: "Agent key has expired",
   PayeeNotAllowed: "Payee is not on the allowlist",
-  PerTxMaxExceeded: "Amount is over the per payment limit",
+  PerTxMaxExceeded: "Over the per payment limit",
   DailyCapExceeded: "Daily cap reached",
   InvalidAmount: "Amount must be positive",
   OnlyTransferAllowed: "Agent may only transfer USDC",

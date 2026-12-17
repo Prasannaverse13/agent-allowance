@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@agent-allowance/core": "workspace:*",
+    "@creit.tech/stellar-wallets-kit": "2.8.0",
     "@stellar/stellar-sdk": "17.4.0",
+    "lucide-react": "^1.93.0",
+    "motion": "^15.0.3",
     "next": "16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

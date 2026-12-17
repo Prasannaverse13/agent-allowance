@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Keypair } from "@stellar/stellar-sdk";
-import { agentId, parseUsdc, type AgentLimits } from "@agent-allowance/core";
+import { parseUsdc, type AgentLimits } from "@agent-allowance/core";
+import type { CardFace } from "@/components/AgentCard";
 import { agentEnvFile } from "@/lib/agentEnv";
 import { useOwner } from "./useOwner";
 
@@ -28,8 +29,8 @@ export function toLimits(form: AgentForm, now = Date.now()): AgentLimits {
 }
 
 export interface NewAgent {
-  id: string;
   env: string;
+  face: CardFace;
 }
 
 /** Creates an agent key in the browser and puts its public half on chain. The secret is shown once. */
@@ -43,7 +44,10 @@ export function useAddAgent() {
     const key = Keypair.random();
     const ruleId = await owner.addAgent(key.publicKey(), form.name.trim() || "agent", limits);
     setCreated({
-      id: agentId(owner.accountId, ruleId),
+      face: {
+        title: `Agent ${ruleId}`, paint: ruleId - 1, cap: Number(form.dailyCap), remaining: Number(form.dailyCap),
+        perTxMax: form.perTxMax, expires: `${Number(Number(form.expiresInDays).toFixed(1))}d left`,
+      },
       env: agentEnvFile({ accountId: owner.accountId, ruleId, agentSecret: key.secret() }),
     });
   }

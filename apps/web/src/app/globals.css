@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+/*
+ * Direction: an allowance is pocket money, so agents are cards and activity is a till receipt.
+ * Flat colour, 2px ink outlines, billboard type. Color roles are fixed:
+ *   cta      the main action on a view, nothing else
+ *   paint-*  agent cards only
+ *   paid / blocked  payment results only
+ */
+@theme {
+  --font-sans: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-receipt), ui-monospace, monospace;
+
+  --color-ink: #141414;
+  --color-paper: #ffffff;
+  --color-floor: #eef0ec;
+  --color-copy: #4d514b;
+  --color-rule: #d3d7cf;
+  --color-cta: #ffd02e;
+  --color-paid: #0b7a43;
+  --color-blocked: #c8281c;
+
+  --color-paint-sky: #9fcdff;
+  --color-paint-tangerine: #ff9c57;
+  --color-paint-mint: #93e6b3;
+  --color-paint-bubble: #ffb3d6;
+
+  --ease-snap: cubic-bezier(0.19, 1, 0.22, 1);
+  --radius-card: 1.375rem;
+  --radius-panel: 1.25rem;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  body { font-size: 1.0625rem; line-height: 1.45; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #1f6feb; outline-offset: 3px; }
+  ::selection { background: var(--color-ink); color: var(--color-paper); }
+}
+
+@layer components {
+  /* Native <dialog>: focus trap, Escape and inert background come with it. */
+  .dialog {
+    margin: auto; width: min(30rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+    border: 2px solid var(--color-ink); border-radius: var(--radius-panel); background: var(--color-paper); color: inherit;
+    opacity: 0; transform: translateY(24px) scale(0.97);
+    transition: opacity 200ms ease-out, transform 280ms var(--ease-snap), overlay 280ms allow-discrete, display 280ms allow-discrete;
+  }
+  .dialog[open] { opacity: 1; transform: none; }
+  @starting-style { .dialog[open] { opacity: 0; transform: translateY(24px) scale(0.97); } }
+  .dialog::backdrop { background: rgb(20 20 20 / 0.55); opacity: 0; transition: opacity 200ms ease-out, overlay 280ms allow-discrete, display 280ms allow-discrete; }
+  .dialog[open]::backdrop { opacity: 1; }
+  @starting-style { .dialog[open]::backdrop { opacity: 0; } }
+
+  /* Torn paper along the bottom edge of the receipt. */
+  .receipt {
+    --tooth: 14px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x,
+          linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat;
+  }
+  .frost { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.3) 0 12px, rgb(255 255 255 / 0.12) 12px 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -29,9 +29,9 @@ It takes about six minutes, because every payment is a real testnet transaction.
 
 To go step by step instead, run `pnpm demo:setup`, `pnpm demo:start`, and then `pnpm agent:demo` in a second terminal. Click Revoke in the dashboard and run `pnpm agent:demo --once`.
 
-### Use your own passkey
+### Use your own passkey or wallet
 
-Run `pnpm demo:start`, open the dashboard and choose "Create account with passkey". Add test USDC, add an agent, and save the `agent.env` file it gives you in the project folder. Then run `pnpm agent:demo --env agent.env`.
+Run `pnpm demo:start`, open the dashboard and choose "Connect wallet". Create an account with a passkey, or sign in with Varial (formerly Freighter), Albedo, xBull, LOBSTR, Hana or Rabet. A wallet signs one transaction to create its smart account, and one for each change after that. Add test USDC, add an agent, and save the `agent.env` file it gives you in the project folder. Then run `pnpm agent:demo --env agent.env`.
 
 ### Use an LLM
 
@@ -80,8 +80,9 @@ We tested this before building and found two things that anyone who combines x40
 
 - The AgentPolicy contract: daily cap over any 24 hours, maximum per payment, allowlist, expiry, revoke, pause, changing limits
 - x402 payments from a smart account, signed by the agent's key
-- Passkey accounts, live feed, blocked attempts, revoke, pause and credential export in the dashboard
-- 33 contract tests, including property tests on the cap and tests inside the real OpenZeppelin account code. 10 API tests. A browser test of the dashboard with a virtual passkey.
+- Accounts owned by a passkey or by a Stellar wallet. The same wallet always opens the same account, and another wallet cannot control it.
+- Live feed, blocked attempts, revoke, pause and credential export in the dashboard
+- 33 contract tests, including property tests on the cap and tests inside the real OpenZeppelin account code. 10 API tests. A testnet test of wallet ownership. A browser test of the dashboard with a virtual passkey and a stubbed wallet extension.
 
 **Mocked or limited**
 
@@ -92,13 +93,15 @@ We tested this before building and found two things that anyone who combines x40
 - The demo account's owner key is in `.env`, so that the demo runs without a browser. Accounts made in the dashboard use a passkey.
 - The LLM mode was tested only against a local stand-in for an LLM server, not with a real model.
 - The public testnet RPC does not support `queryEvents` yet. The indexer tries it first and uses `getEvents`, so only the `getEvents` path has been used for real.
-- The dashboard's look is plain on purpose. The visual design comes later.
+- Wallet sign-in was tested with a stand-in for the Varial extension. Its signatures and the on-chain checks were real, but no real wallet app has been tried yet.
+- The "try to overspend" game on the start page is a local simulation. It sends nothing to the network.
 
 ## Develop
 
 ```bash
 pnpm test        # contract and API tests (needs Rust)
 pnpm typecheck
+pnpm test:wallet # wallet ownership on testnet
 pnpm test:e2e    # browser test, with pnpm demo:start running
 ```
 

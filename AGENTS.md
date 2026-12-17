@@ -19,13 +19,14 @@ Needs Node 22.13 or newer and pnpm. Rust and Stellar CLI 30.0.1 are needed only 
 | - | - |
 | `pnpm demo` | Setup, servers, scripted agent, revoke, summary |
 | `pnpm demo:setup` | New smart account and agent. Run it again for a fresh daily cap. |
-| `pnpm demo:start` | Paid API, indexer and dashboard |
+| `pnpm demo:start` | Paid API, indexer and dashboard. Add `--light` to serve the built dashboard with less memory. |
 | `pnpm agent:demo` | Scripted agent. Needs `demo:start` and an unused agent. |
 | `pnpm agent:run "goal"` | LLM agent. Needs `LLM_*` in `.env`. |
 | `pnpm demo:bypass` | Submits an over-limit payment directly to the network. Run it before `agent:demo`. |
 | `pnpm demo:owner revoke` | Also `pause` and `unpause` |
 | `pnpm test` | Contract and API tests |
-| `pnpm test:e2e` | Dashboard in a real browser with a virtual passkey. Needs `demo:start` and Chrome or Edge. |
+| `pnpm test:wallet` | A wallet creates, uses and controls its smart account on testnet |
+| `pnpm test:e2e` | Dashboard in a real browser with a virtual passkey and a stubbed wallet extension. Needs `demo:start` and Chrome or Edge. |
 | `pnpm typecheck` | All packages |
 
 ## Where things are

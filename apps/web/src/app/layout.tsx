@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Gabarito, Spline_Sans_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { OwnerProvider } from "@/hooks/useOwner";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
+
+const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-gabarito" });
+const receipt = Spline_Sans_Mono({ subsets: ["latin"], variable: "--font-receipt" });
 
 export const metadata: Metadata = {
   title: "AgentAllowance",
@@ -9,5 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><OwnerProvider>{children}</OwnerProvider></body></html>;
+  return (
+    <html lang="en" className={`${gabarito.variable} ${receipt.variable}`}>
+      <body><Providers>{children}</Providers></body>
+    </html>
+  );
 }

@@ -70,9 +70,13 @@ Limits and spend shown in the dashboard are read from the contract on each reque
 
 ## Dashboard
 
-Logic sits in `src/lib` and `src/hooks`. `src/components/ui.tsx` holds the few styled elements, so the look can be replaced without touching the rest.
+Logic sits in `src/lib` and `src/hooks`. Design tokens and the meaning of each colour are in `src/app/globals.css`, and shared elements in `src/components/ui.tsx`. Agents are drawn as payment cards and activity as a till receipt. Animations follow the system setting for reduced motion.
 
-`src/lib/owner.ts` defines one `Owner` interface with two implementations: `PasskeyOwner` signs in the browser with Smart Account Kit, and `DemoOwner` asks the local server to sign with the key that `pnpm demo:setup` made.
+`src/lib/owner.ts` defines one `Owner` interface with three implementations: `PasskeyOwner` signs in the browser with Smart Account Kit, `WalletOwner` asks a Stellar wallet through Stellar Wallets Kit, and `DemoOwner` asks the local server to sign with the key that `pnpm demo:setup` made.
+
+### Wallet owners
+
+Most Stellar wallets can sign transactions but not Soroban authorization entries. So the wallet's address is a delegated signer of its smart account and also the source of every transaction. One transaction signature then proves both, and any wallet works. The wallet deploys the account itself with a fixed salt, so the same wallet address always leads to the same account and nothing has to be stored. The code is in `packages/core/src/walletOwner.ts`.
 
 Three local server routes use demo keys from `.env` and accept only same-origin requests:
 

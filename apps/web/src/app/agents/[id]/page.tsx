@@ -1,22 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AgentDetail } from "@/components/AgentDetail";
-import { Shell } from "@/components/Shell";
+import { AgentPage } from "@/components/AgentPage";
+import { AppShell } from "@/components/AppShell";
 
-export default function AgentPage() {
+export default function Page() {
   const id = decodeURIComponent(useParams<{ id: string }>().id);
   return (
-    <Shell>
+    <AppShell>
       {(data) => {
         const agent = data.account.agents.find((a) => a.id === id);
-        return (
-          <>
-            <Link href="/" className="underline">All agents</Link>
-            {agent ? <AgentDetail agent={agent} data={data} /> : <p>This account has no such agent.</p>}
-          </>
+        return agent ? <AgentPage agent={agent} data={data} /> : (
+          <p className="py-20 text-xl">This account has no such agent. <Link href="/" className="underline underline-offset-4">See all agents</Link></p>
         );
       }}
-    </Shell>
+    </AppShell>
   );
 }
