@@ -13,6 +13,7 @@
     "demo": "tsx scripts/demo.ts",
     "demo:setup": "tsx scripts/setup.ts",
     "demo:start": "tsx scripts/start.ts",
+    "demo:bypass": "tsx scripts/bypass.ts",
     "demo:owner": "tsx scripts/owner.ts",
     "agent:demo": "pnpm --silent --filter @agent-allowance/agent demo",
     "agent:run": "pnpm --silent --filter @agent-allowance/agent run run",

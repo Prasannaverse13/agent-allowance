@@ -25,10 +25,13 @@ step("2. Start the paid API, the indexer and the dashboard");
 const services = await startServices();
 console.log('\nWatch it live: http://localhost:3210 (choose "Open demo account")');
 
-step("3. Run the scripted agent");
+step("3. A compromised agent skips our checks and submits straight to the network");
+run(".", "scripts/bypass.ts");
+
+step("4. Run the scripted agent");
 run("agent", "src/demo.ts");
 
-step("4. Owner revokes the agent, then the agent tries again");
+step("5. Owner revokes the agent, then the agent tries again");
 run(".", "scripts/owner.ts", "revoke");
 run("agent", "src/demo.ts", "--once");
 
