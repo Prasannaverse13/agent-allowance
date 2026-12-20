@@ -8,6 +8,7 @@
     "capture": "tsx scripts/capture.mts",
     "audio": "tsx scripts/sfx.mts && tsx scripts/voice.mts && tsx scripts/music.mts",
     "studio": "remotion studio",
+    "mix": "tsx scripts/mix.mts",
     "render": "remotion render Launch out/agent-allowance-launch.mp4 --concurrency=1 --crf=18"
   },
   "dependencies": {
