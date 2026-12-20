@@ -59,6 +59,7 @@ Example transactions are in the [README](../README.md#on-testnet).
 - [ ] Open the official rules page in a browser and compare: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules
 - [x] Git email checked. Commits use a private GitHub noreply address.
 - [x] Pushed to a public GitHub repository
+- [x] Hosted: dashboard https://agent-allowance-gray.vercel.app (Vercel, builds from main), API and paid API on Render free plan from render.yaml
 - [ ] Run `pnpm demo --exit` once more from a fresh clone
 - [x] Launch video made (1:27, `video/out/agent-allowance-launch.mp4`, not in git). Upload it before submitting.
 - [ ] Submit on DoraHacks with "Submit BUIDL": repository link, contract ID, video

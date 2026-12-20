@@ -10,6 +10,8 @@ It is for developers and teams that run paid agents, and for API sellers who wan
 
 > Testnet only. The smart account client kit is not audited, and neither is this project. Do not use it with real money.
 
+**Live demo: https://agent-allowance-gray.vercel.app.** Choose "See the demo account", or connect a testnet wallet. The dashboard runs on Vercel. The indexer API and the paid x402 API run on Render's free plan ([render.yaml](render.yaml)), which sleeps when idle, so the first load can take about a minute. Paid API: https://agent-allowance-paid-api.onrender.com
+
 ## Contents
 
 [Run the demo](#run-the-demo) · [On testnet](#on-testnet) · [How it works](#how-it-works) · [Architecture](#architecture) · [Integrations](#integrations) · [What is real and what is not](#what-is-real-and-what-is-not) · [Develop](#develop)
@@ -255,6 +257,7 @@ Error codes and design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#
 - The public testnet RPC does not support `queryEvents` yet. The indexer tries it first and uses `getEvents`, so only the `getEvents` path has been used for real.
 - Wallet sign-in was tested with the real Albedo, and with a stand-in for the Varial extension. xBull, LOBSTR, Hana and Rabet use the same code but have not been tried.
 - The "try to overspend" game on the start page is a local simulation. It sends nothing to the network.
+- On the hosted demo, the indexer's database resets when the free server restarts. It rebuilds payments from the last 7 days of chain history, but blocked attempts reported before the restart are lost.
 
 ## Develop
 
