@@ -1,1 +1,14 @@
-{}
+{
+  "hook": 4.86,
+  "problem": 6.61,
+  "reveal": 3.45,
+  "policy": 9.22,
+  "signin": 4.05,
+  "create": 4.47,
+  "pay": 6.66,
+  "blocked": 6.3,
+  "bypass": 4.44,
+  "revoke": 3.58,
+  "stack": 6.06,
+  "end": 2.74
+}

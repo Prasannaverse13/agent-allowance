@@ -1,13 +1,15 @@
 /**
- * Narrates each line in src/script.ts with MiniMax, measures it, and writes src/timing.json so that
- * every scene lasts as long as its line. Needs `mmx auth login --api-key <key>` once.
+ * Narrates each line in src/script.ts with edge-tts (free, no account or key), measures it, and
+ * writes src/timing.json so that every scene lasts as long as its line.
+ * Needs Python and `pip install edge-tts` once. Pick another voice with VOICE=en-US-AvaNeural.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import ffmpeg from "ffmpeg-static";
 import { SCENES } from "../src/script.ts";
 
-const VOICE = process.env.VOICE ?? "English_expressive_narrator";
+const VOICE = process.env.VOICE ?? "en-US-AndrewNeural";
+const RATE = process.env.RATE ?? "+6%";
 const dir = "public/audio/voice";
 mkdirSync(dir, { recursive: true });
 
@@ -26,8 +28,15 @@ function duration(file: string): number {
 
 const timing: Record<string, number> = {};
 for (const { id, line } of SCENES) {
+  const raw = `${dir}/${id}.raw.mp3`;
   const out = `${dir}/${id}.mp3`;
-  execFileSync("mmx", ["speech", "synthesize", "--text", line, "--voice", VOICE, "--speed", "1.05", "--out", out, "--quiet", "--non-interactive"], { stdio: "inherit", shell: process.platform === "win32" });
+  execFileSync("python", ["-m", "edge_tts", "--voice", VOICE, `--rate=${RATE}`, "--text", line, "--write-media", raw], { stdio: "inherit" });
+  // Trim the silence edge-tts leaves at both ends so the scene timing is tight.
+  execFileSync(ffmpeg as unknown as string, [
+    "-y", "-hide_banner", "-loglevel", "error", "-i", raw,
+    "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+    "-ar", "44100", "-b:a", "192k", out,
+  ]);
   timing[id] = Number(duration(out).toFixed(2));
   console.log(`${id.padEnd(8)} ${timing[id]}s`);
 }

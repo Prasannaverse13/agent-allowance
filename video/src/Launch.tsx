@@ -32,7 +32,7 @@ export function Launch() {
           src={staticFile("audio/music.mp3")}
           loop
           // Quieter under the narration, and fading out at the end.
-          volume={(frame) => interpolate(frame, [0, 20, TOTAL_FRAMES - 60, TOTAL_FRAMES], [0, hasVoice ? 0.22 : 0.6, hasVoice ? 0.22 : 0.6, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+          volume={(frame) => interpolate(frame, [0, 20, TOTAL_FRAMES - 60, TOTAL_FRAMES], [0, hasVoice ? 0.15 : 0.6, hasVoice ? 0.15 : 0.6, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
         />
       )}
 
