@@ -60,7 +60,7 @@ Example transactions are in the [README](../README.md#on-testnet).
 - [x] Git email checked. Commits use a private GitHub noreply address.
 - [x] Pushed to a public GitHub repository
 - [ ] Run `pnpm demo --exit` once more from a fresh clone
-- [ ] Record a demo video. Optional, but it helps judges.
+- [x] Launch video made (1:27, `video/out/agent-allowance-launch.mp4`, not in git). Upload it before submitting.
 - [ ] Submit on DoraHacks with "Submit BUIDL": repository link, contract ID, video
 - [ ] Optional: try the LLM mode with a real model
 
