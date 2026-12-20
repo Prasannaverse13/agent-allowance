@@ -10,6 +10,10 @@ It is for developers and teams that run paid agents, and for API sellers who wan
 
 > Testnet only. The smart account client kit is not audited, and neither is this project. Do not use it with real money.
 
+## Contents
+
+[Run the demo](#run-the-demo) · [On testnet](#on-testnet) · [How it works](#how-it-works) · [Architecture](#architecture) · [Integrations](#integrations) · [What is real and what is not](#what-is-real-and-what-is-not) · [Develop](#develop)
+
 ## Run the demo
 
 You need Node 22.13 or newer and pnpm. You do not need keys, a wallet or an LLM.
@@ -74,6 +78,162 @@ We tested this before building and found two things that anyone who combines x40
 
 [docs/SPIKE.md](docs/SPIKE.md) has the evidence. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design and what the agent key can and cannot do.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    owner(["Owner: passkey or Stellar wallet"])
+    agent(["AI agent: its own key"])
+
+    subgraph local["Runs on your computer"]
+        direction LR
+        web["Dashboard"]
+        api["Indexer and API"]
+        runner["Agent runner"]
+        seller["Paid API with x402 facilitator"]
+    end
+
+    subgraph chain["Stellar testnet"]
+        direction LR
+        usdc["USDC contract"]
+        account["Owner's smart account<br/>OpenZeppelin v0.8.0"]
+        policy["AgentPolicy<br/>our contract"]
+    end
+
+    owner -->|"add, change, pause, revoke"| web
+    agent --- runner
+    runner -->|"1. request, gets 402<br/>2. retries with signed payment"| seller
+    runner -->|"signed report of each try"| api
+    api -->|"live feed"| web
+    web -->|"owner's signed transaction"| account
+    seller -->|"3. submits the transfer"| usdc
+    usdc -->|"4. asks the account to authorize"| account
+    account -->|"5. checks the limits"| policy
+    chain -.->|"events"| api
+```
+
+The owner's money never leaves the smart account. The agent's key is a second signer on that account, and it only works under a rule that sends every payment through `AgentPolicy`.
+
+### One payment, step by step
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Agent runner
+    participant S as Paid API
+    participant F as x402 facilitator
+    participant U as USDC contract
+    participant C as Smart account
+    participant P as AgentPolicy
+
+    A->>S: GET /weather
+    S-->>A: 402 Payment Required (price, payTo, USDC)
+    A->>A: Build USDC.transfer(account, payTo, amount)<br/>and sign it with the agent key under its own rule
+    A->>S: GET /weather with the signed payment
+    S->>F: verify, then settle
+    F->>U: transfer
+    U->>C: require_auth (runs __check_auth)
+    C->>C: Check the agent's Ed25519 signature
+    C->>P: enforce(payment, rule)
+    alt Within every limit
+        P-->>C: ok, spend recorded
+        U-->>F: transfer done
+        S-->>A: 200 with data and transaction hash
+    else Over a limit, revoked, paused, expired or unknown seller
+        P--xC: error, for example 4004 PerTxMaxExceeded
+        Note over A,P: The whole transaction fails. No money moves.
+    end
+```
+
+Normally the agent's own check catches a refusal before anything is sent: it simulates the signed payment first, and that simulation runs the same contracts. `pnpm demo:bypass` skips that check on purpose to show that the network itself refuses.
+
+### What each part does
+
+| Part | Folder | Job |
+| - | - | - |
+| AgentPolicy contract | `contracts/agent_policy` | Rust and Soroban. Holds each agent's limits and checks every payment. No admin: only the smart account can change its own entries. |
+| Core library | `packages/core` | Shared TypeScript. Network settings, owner actions for every kind of owner, the x402 signer for smart accounts, and testnet funding helpers. |
+| Typed contract client | `packages/agent-policy-client` | Generated from the contract with the Stellar SDK |
+| Paid API | `services/paid-api` | Express server with four x402 endpoints, and the official x402 facilitator code running inside it |
+| Agent runner | `agent` | Pays x402 paywalls from the smart account. Scripted demo, plus an LLM mode for any OpenAI compatible endpoint. |
+| Indexer and API | `services/api` | Reads chain events into SQLite, accepts the agent's signed reports, and serves REST and a live SSE feed |
+| Dashboard | `apps/web` | Next.js. Passkey and wallet sign-in, agents shown as cards, live activity, pause and revoke. |
+| Scripts | `scripts` | Setup, deploy, the one-command demo, and the tests that run on testnet |
+
+## Integrations
+
+### Stellar and Soroban
+
+| What | How we use it |
+| - | - |
+| Soroban Rust SDK 30.0.0 | `AgentPolicy` contract, built for Protocol 30 |
+| Stellar CLI 30.0.1 | Building the contract and fetching the deployed OpenZeppelin code for tests |
+| JavaScript SDK 17.4.0 | Every off-chain part. One pinned copy is shared by all packages. |
+| Stellar RPC (`soroban-testnet.stellar.org`) | Simulating and sending transactions, reading contract state and events. The indexer tries the newer `queryEvents` first, then falls back to `getEvents`. |
+| Horizon (`horizon-testnet.stellar.org`) | Classic payments and trustlines during setup |
+| Friendbot | Free testnet XLM for new accounts |
+| Testnet DEX | Setup swaps test XLM for USDC, so no browser faucet is needed |
+| Circle USDC | The token agents spend. Issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, contract `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
+
+### Smart accounts
+
+| What | How we use it |
+| - | - |
+| OpenZeppelin smart account, stellar-accounts v0.8.0 | Every owner's account. WASM hash `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1`. The owner signs under rule 0. Each agent gets its own rule, limited to the USDC contract, with `AgentPolicy` attached. |
+| Ed25519 verifier `CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4` | Checks agent signatures, and the demo owner's |
+| WebAuthn verifier `CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F` | Checks passkey signatures |
+| Smart Account Kit 0.11.1 | Passkey accounts in the browser, and signing the agent's payments |
+
+All three OpenZeppelin parts are the shared testnet deployments published by Smart Account Kit. The contract tests run against the same account code, fetched from testnet.
+
+### x402 payments
+
+| What | How we use it |
+| - | - |
+| `@x402/express` 2.34.0 | Puts a price on each paid API route |
+| `@x402/core` and `@x402/stellar` 2.34.0 | The agent's client, and the facilitator that verifies and settles payments |
+| x402 `exact` scheme on `stellar:testnet` | The agent signs only an authorization entry. The facilitator builds the transaction and pays its fee. |
+
+Hosted facilitators (x402.org and OpenZeppelin Channels) cap the network fee below what a smart account payment costs, so our paid API settles with the same official facilitator code itself. Set `FACILITATOR_URL` to use a hosted one.
+
+### Sign-in
+
+| What | How we use it |
+| - | - |
+| Passkeys (WebAuthn) | Fingerprint, face or PIN, through Smart Account Kit. Nothing to install. |
+| Stellar Wallets Kit 2.8.0 | Varial (formerly Freighter), Albedo, xBull, LOBSTR, Hana and Rabet |
+
+Most Stellar wallets can sign transactions but not Soroban authorization entries. So the wallet's address is a signer of its smart account and also the source of each transaction, and one ordinary signature covers both. The wallet deploys its account with a fixed salt, so the same wallet always opens the same account. MetaMask is not offered: its Stellar adapter works on mainnet only.
+
+### Contract interface
+
+`AgentPolicy` implements the OpenZeppelin `Policy` interface, which the smart account calls:
+
+| Function | Called by | Effect |
+| - | - | - |
+| `install` | The account, when the owner adds an agent's rule | Stores the agent's limits |
+| `enforce` | The account, on every payment the agent signs | Checks the limits and records the spend, or refuses |
+| `uninstall` | The account, when the rule is removed | Deletes the agent |
+
+The owner calls these through the account's `execute`:
+
+| Function | Effect |
+| - | - |
+| `update_agent` | Replaces the limits. Spend so far still counts. |
+| `revoke_agent` | Stops the agent for good, from the next payment |
+| `pause` and `unpause` | Stops or restarts every agent of the account |
+| `get_agent`, `is_paused`, `check` | Read-only. `check` explains which limit a payment would break. |
+
+Error codes and design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#agentpolicy).
+
+### Local services
+
+| Service | Port | Endpoints |
+| - | - | - |
+| Dashboard | 3210 | The web app, plus three local routes: fee relay for passkey accounts, a free 2 USDC button, and signing for the demo account |
+| Paid API | 4021 | `GET /` price list. Paid: `/weather` 0.01, `/news/summary` 0.05, `/premium/report` 2, and `/rogue/data` 0.01 to a seller that is never approved. |
+| Indexer and API | 4022 | `GET /accounts/:id`, `/agents/:id`, `/payments`, `/stats`, `/stream` (live feed), `POST /attempts` (signed agent reports) |
+
 ## What is real and what is not
 
 **Works, and is tested on testnet**
@@ -90,7 +250,7 @@ We tested this before building and found two things that anyone who combines x40
 - The x402 facilitator is the official code, but it runs inside our paid API with a higher fee limit. It is not an independent third party. Set `FACILITATOR_URL` to use another one.
 - Blocked attempts are refused before they reach the ledger, so the list comes from the agent's signed reports. A compromised agent could hide them. It cannot hide payments. `pnpm demo:bypass` gives on-chain proof of a refusal.
 - Network fees for passkey accounts, and the "Get 2 test USDC" button, use a local test account.
-- The demo account's owner key is in `.env`, so that the demo runs without a browser. Accounts made in the dashboard use a passkey.
+- The demo account's owner key is in `.env`, so that the demo runs without a browser. Accounts made in the dashboard use a passkey or a wallet.
 - The LLM mode was tested only against a local stand-in for an LLM server, not with a real model.
 - The public testnet RPC does not support `queryEvents` yet. The indexer tries it first and uses `getEvents`, so only the `getEvents` path has been used for real.
 - Wallet sign-in was tested with the real Albedo, and with a stand-in for the Varial extension. xBull, LOBSTR, Hana and Rabet use the same code but have not been tried.
