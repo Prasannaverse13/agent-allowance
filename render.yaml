@@ -1,0 +1,41 @@
+# Render blueprint for the two always-on servers. The dashboard itself is on Vercel.
+# Testnet only. Secrets are entered in Render's dashboard (sync: false) and never committed.
+services:
+  - type: web
+    name: agent-allowance-api
+    runtime: node
+    plan: free
+    buildCommand: npx pnpm@11.22.0 install --frozen-lockfile
+    startCommand: cd services/api && ../../node_modules/.bin/tsx src/server.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      # The free disk resets on every restart, so index the whole RPC retention window (about 7 days).
+      - key: BACKFILL_LEDGERS
+        value: "120960"
+      # The dashboard's URL, for example https://agent-allowance.vercel.app
+      - key: WEB_ORIGIN
+        sync: false
+
+  - type: web
+    name: agent-allowance-paid-api
+    runtime: node
+    plan: free
+    buildCommand: npx pnpm@11.22.0 install --frozen-lockfile
+    startCommand: cd services/paid-api && ../../node_modules/.bin/tsx src/server.ts
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      # Copy these three from your .env (pnpm demo:setup writes them).
+      - key: PAYEE_ADDRESS
+        sync: false
+      - key: ROGUE_PAYEE_ADDRESS
+        sync: false
+      - key: FACILITATOR_SECRET
+        sync: false

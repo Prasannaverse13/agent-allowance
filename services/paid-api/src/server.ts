@@ -5,7 +5,8 @@ import { TESTNET, USDC, parseUsdc, requireEnv } from "@agent-allowance/core/node
 import { createFacilitator } from "./facilitator";
 import { routes } from "./routes";
 
-const port = Number(process.env.PAID_API_PORT ?? 4021);
+const port = Number(process.env.PORT ?? process.env.PAID_API_PORT ?? 4021);
+const host = process.env.HOST ?? "localhost";
 const payTo = { main: requireEnv("PAYEE_ADDRESS"), rogue: requireEnv("ROGUE_PAYEE_ADDRESS") };
 
 const app = express();
@@ -45,4 +46,4 @@ app.use(
 
 for (const route of routes) app.get(route.path, route.handler);
 
-app.listen(port, "localhost", () => console.log(`paid-api listening on http://localhost:${port}`));
+app.listen(port, host, () => console.log(`paid-api listening on http://${host}:${port}`));

@@ -17,3 +17,5 @@ test-results/
 fuzz/artifacts/
 fuzz/corpus/
 test_snapshots/
+
+.vercel

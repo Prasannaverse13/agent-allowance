@@ -11,6 +11,8 @@ export interface IndexerEvents {
 }
 
 const DAY_IN_LEDGERS = 17_280;
+/** How far back a fresh database starts. Hosts with a disk that resets set a longer BACKFILL_LEDGERS. */
+const BACKFILL = Number(process.env.BACKFILL_LEDGERS) || DAY_IN_LEDGERS;
 const MAX_RANGE = 5_000;
 const CURSOR = "lastLedger";
 
@@ -38,7 +40,7 @@ export class Indexer {
     const { sequence: latest } = await this.server.getLatestLedger();
     const saved = this.store.getMeta(CURSOR);
     const { oldestLedger } = await this.server.getHealth();
-    let from = Math.max(saved ? Number(saved) + 1 : latest - DAY_IN_LEDGERS, oldestLedger + 1);
+    let from = Math.max(saved ? Number(saved) + 1 : latest - BACKFILL, oldestLedger + 1);
     while (from <= latest) {
       const to = Math.min(from + MAX_RANGE - 1, latest);
       await this.indexRange(from, to);

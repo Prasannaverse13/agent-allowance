@@ -10,8 +10,11 @@ import { parseReport, signedBy } from "./attempts";
 import { Indexer } from "./indexer";
 import { Store } from "./store";
 
-const port = Number(process.env.API_PORT ?? 4022);
-const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3210";
+const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4022);
+/** Hosts bind to all interfaces with HOST=0.0.0.0. Locally the API stays on localhost. */
+const host = process.env.HOST ?? "localhost";
+/** Comma-separated list of dashboard origins allowed to read the API. */
+const webOrigins = (process.env.WEB_ORIGIN ?? "http://localhost:3210").split(",").map((o) => o.trim().replace(/\/$/, ""));
 const policyId = process.env.AGENT_POLICY_ID || agentPolicyDeployment().contractId;
 const POLL_MS = 3000;
 
@@ -32,8 +35,9 @@ const indexer = new Indexer(new rpc.Server(TESTNET.rpcUrl), store, policyId, {
 
 const app = express();
 app.disable("x-powered-by");
-app.use((_req, res, next) => {
-  res.set({ "access-control-allow-origin": webOrigin, vary: "origin" });
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  res.set({ "access-control-allow-origin": origin && webOrigins.includes(origin) ? origin : webOrigins[0]!, vary: "origin" });
   next();
 });
 
@@ -124,7 +128,7 @@ async function indexForever(): Promise<never> {
   }
 }
 
-app.listen(port, "localhost", () => {
-  console.log(`api listening on http://localhost:${port}, policy ${policyId}`);
+app.listen(port, host, () => {
+  console.log(`api listening on http://${host}:${port}, policy ${policyId}`);
   void indexForever();
 });
