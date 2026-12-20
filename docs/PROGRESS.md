@@ -1,10 +1,14 @@
 # Progress
 
-Last updated: 17 December 2026
+Last updated: 20 December 2026
+
+Repository: https://github.com/Prasannaverse13/agent-allowance
 
 **The project works end to end on Stellar testnet.** All eight build steps in `PROJECT_SPEC.md` are done. The visual design and wallet sign-in were added after that. What is left is mostly the submission itself.
 
-Deadline in the spec: 29 December 2026, 15:00 UTC-5. In India that is 30 December, 1:30 AM.
+Deadline: 29 December 2026, 20:00 UTC. In India that is 30 December, 1:30 AM.
+
+Rules as found in public summaries: a public repository with a README and run instructions, a deployment on testnet or mainnet that judges can verify through contract IDs or transaction hashes, and only work done from 14 December. Judging: working product 30, innovation 25, market fit 25, code quality 20. Winners pass an ID check and send a W-8BEN tax form within 14 days.
 
 ## Done
 
@@ -52,11 +56,12 @@ Example transactions are in the [README](../README.md#on-testnet).
 
 ## Before submitting
 
-- [ ] Check the DoraHacks page for rules the spec does not mention
-- [ ] Check the Git email with `git config user.email`. It becomes public with the repository.
-- [ ] Push the code to a public GitHub repository. Nothing has been pushed yet.
+- [ ] Open the official rules page in a browser and compare: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules
+- [x] Git email checked. Commits use a private GitHub noreply address.
+- [x] Pushed to a public GitHub repository
 - [ ] Run `pnpm demo --exit` once more from a fresh clone
-- [ ] Record the demo video if one is required
+- [ ] Record a demo video. Optional, but it helps judges.
+- [ ] Submit on DoraHacks with "Submit BUIDL": repository link, contract ID, video
 - [ ] Optional: try the LLM mode with a real model
 
 Testnet can be reset. If the contract is gone, run `pnpm contract:build`, then `pnpm contract:deploy`, and update the contract ID in the README and here.
